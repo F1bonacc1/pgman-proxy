@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security: Go toolchain bumped to 1.26.12 (net/http, mime/multipart)
+
+`govulncheck` flagged five stdlib advisories in go1.26.11:
+
+- GO-2026-7037 (media type parsing allocations) and GO-2026-7039
+  (`mime/multipart` header retention) are reached through the control
+  plane (`control.Server.Start` → `http.Server.Serve`).
+- GO-2026-7049 (an HTTPS-proxy HTTP/2 connection pooled under the
+  target's authority) is reached through pgmctl's `StreamSSE` and the
+  embedded NATS server.
+- GO-2026-7051 (IDNA CPU use) is reached through the NATS client
+  connect, and GO-2026-7052 (`httputil.ReverseProxy` trailers) through
+  the embedded NATS server's HTTP/2 code.
+
+go1.26.12 fixes all five. There are no source changes. The `go.mod` `go`
+directive, which every workflow's `setup-go` installs from, now requires
+1.26.12. `deploy/docker/Dockerfile.bundle` and
+`tests/integration/Dockerfile` track it in lockstep
+(`golang:1.26.12-bookworm`).
+
+### Security: embedded NATS server bumped to v2.14.3
+
+`govulncheck` flagged six advisories in nats-server v2.14.0:
+GO-2026-6999, 7000, 7010, 7013, 7014 and 7025. They cover MQTT, leaf
+node and WebSocket handling. The embedded server enables none of those
+listeners, so these are reachable only on govulncheck's static call
+graph, but v2.14.3 fixes all six. The bump also raises the indirect
+`nats-io/jwt/v2` (v2.8.2), `nats-io/nkeys` (v0.4.16),
+`klauspost/compress` (v1.18.6), `golang.org/x/crypto` (v0.53.0) and
+`golang.org/x/sys` (v0.46.0).
+
 ### Fixed: the original node stays primary when a new node reports just after the promotion check (pg-manager v0.7.10)
 
 During a 1→3 expansion, node-a could still lose the primary role to a

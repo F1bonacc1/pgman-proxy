@@ -1,6 +1,6 @@
 module github.com/f1bonacc1/pgman-proxy
 
-// Go 1.26.11 minimum. Earlier versions hit the stdlib findings
+// Go 1.26.12 minimum. Earlier versions hit the stdlib findings
 // surfaced by `.github/workflows/govulncheck.yml`: GO-2026-5037
 // (crypto/x509) and GO-2026-5039 (net/textproto) fixed in go1.26.4,
 // GO-2026-5856 (crypto/tls) fixed in go1.26.5, and the go1.26.6 batch
@@ -10,11 +10,13 @@ module github.com/f1bonacc1/pgman-proxy
 // go1.26.9 batch: GO-2026-6603, 6605, 6610, 6611, 6612, 6613, 6617
 // (net/http), GO-2026-6608 (net/textproto) and GO-2026-6607
 // (crypto/tls), GO-2026-6809 (crypto/x509) fixed in go1.26.10, and
-// GO-2026-6859 (net/http) fixed in go1.26.11.
+// GO-2026-6859 (net/http) fixed in go1.26.11; the go1.26.12
+// batch: GO-2026-7037, 7049, 7051, 7052 (net/http) and GO-2026-7039
+// (mime/multipart).
 // Bump in lockstep with new govulncheck stdlib findings. setup-go in
 // CI uses this directive as the install version, so a `toolchain` line
 // would be redundant.
-go 1.26.11
+go 1.26.12
 
 // The wrapped pg-manager engine is pinned to a tagged release. pg-manager is
 // a PRIVATE repo, so every build fetches it with GOPRIVATE + token auth:
@@ -39,7 +41,7 @@ require (
 	github.com/fatih/color v1.19.0
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/mattn/go-isatty v0.0.22
-	github.com/nats-io/nats-server/v2 v2.14.0
+	github.com/nats-io/nats-server/v2 v2.14.3
 	github.com/nats-io/nats.go v1.53.1
 	github.com/oklog/ulid/v2 v2.1.1
 	github.com/prometheus/client_golang v1.23.2
@@ -57,12 +59,12 @@ require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
-	github.com/klauspost/compress v1.18.5 // indirect
+	github.com/klauspost/compress v1.18.6 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect
 	github.com/minio/highwayhash v1.0.4 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/nats-io/jwt/v2 v2.8.1 // indirect
-	github.com/nats-io/nkeys v0.4.15 // indirect
+	github.com/nats-io/jwt/v2 v2.8.2 // indirect
+	github.com/nats-io/nkeys v0.4.16 // indirect
 	github.com/nats-io/nuid v1.0.1 // indirect
 	github.com/prometheus/client_model v0.6.2 // indirect
 	github.com/prometheus/common v0.66.1 // indirect
@@ -71,9 +73,9 @@ require (
 	github.com/spf13/pflag v1.0.9 // indirect
 	go.yaml.in/yaml/v2 v2.4.2 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
-	golang.org/x/crypto v0.52.0 // indirect
+	golang.org/x/crypto v0.53.0 // indirect
 	golang.org/x/sync v0.22.0 // indirect
-	golang.org/x/sys v0.45.0 // indirect
+	golang.org/x/sys v0.46.0 // indirect
 	golang.org/x/text v0.41.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	google.golang.org/protobuf v1.36.8 // indirect
