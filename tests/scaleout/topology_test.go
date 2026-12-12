@@ -6,7 +6,6 @@
 package scaleout
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -57,40 +56,30 @@ func TestSoloInThreeNodeConfig(t *testing.T) {
 // stop three empty nodes from bootstrapping exactly one database.
 func TestFreshClusterBootstrapsOnce(t *testing.T) {
 	tp := newTopo(t, "s2")
-	for _, n := range []string{"a", "b", "c"} {
-		tp.ensureVolumes(n)
-	}
-	for _, n := range []string{"a", "b", "c"} {
-		tp.start(n, threeEnv(n))
-	}
-	var primary string
-	waitFor(t, 4*time.Minute, 2*time.Second, "one primary with two streaming standbys", func() (bool, string) {
-		roles := map[string]string{}
-		primary = ""
-		for _, n := range []string{"a", "b", "c"} {
-			roles[n] = tp.role(n)
-			if roles[n] == "primary" {
-				primary = n
-			}
-		}
-		ok := primary != "" && tp.streaming(primary) == 2
-		return ok, fmt.Sprintf("roles=%v", roles)
-	})
-	tp.waitWritable(primary, 30*time.Second)
+	// formThree waits for each standby to answer with its WAL receiver
+	// streaming. streaming(primary) alone is not enough: while the two
+	// clones run, their pg_basebackup WAL streams count as streaming
+	// walsenders, and a standby not yet answering reads as identifier ""
+	// (nightly run 49008161408).
+	primary, _ := formThree(tp)
 
 	var initialized []string
-	ids := map[string]bool{}
+	ids := map[string]string{}
 	for _, n := range []string{"a", "b", "c"} {
 		if strings.Contains(tp.allLogs(n), "initdb: starting") {
 			initialized = append(initialized, n)
 		}
-		ids[tp.sysid(n)] = true
+		ids[n] = tp.sysid(n)
 	}
 	if len(initialized) != 1 || initialized[0] != primary {
 		t.Errorf("nodes that initialized a database: %v, want exactly the primary node-%s", initialized, primary)
 	}
-	if len(ids) != 1 {
-		t.Errorf("system identifiers %v, want one", ids)
+	distinct := map[string]bool{}
+	for _, id := range ids {
+		distinct[id] = true
+	}
+	if len(distinct) != 1 || distinct[""] {
+		t.Errorf("system identifiers by node %v, want one shared by every node", ids)
 	}
 }
 
