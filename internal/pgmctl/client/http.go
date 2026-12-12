@@ -312,7 +312,9 @@ func buildTLSConfig(b cfg.TLSBlock, skip bool) (*tls.Config, error) {
 		MinVersion: tls.VersionTLS12,
 	}
 	if skip || b.InsecureSkipTLSVerify {
-		t.InsecureSkipVerify = true
+		// Operator opt-in only: --insecure-skip-tls-verify (warned on
+		// stderr by cmd/root.go) or the context's insecure_skip_tls_verify.
+		t.InsecureSkipVerify = true //nolint:gosec // G402: explicit operator opt-in, off by default
 	}
 	if b.ServerName != "" {
 		t.ServerName = b.ServerName
